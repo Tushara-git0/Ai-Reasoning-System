@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive Reasoning Framework</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 { font-size: 28px; margin-bottom: 10px; }
+        header p { opacity: 0.9; font-size: 14px; }
+        
+        .content { padding: 30px; }
+        
+        .input-section {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover { transform: translateY(-2px); }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner.active { display: block; }
+        
+        .spinner::after {
+            content: "";
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .result-section.active { display: block; }
+        
+        .card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .card-content {
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .collapsible {
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .collapsible::before {
+            content: "▼ ";
+            display: inline-block;
+            transition: transform 0.3s;
+        }
+        
+        .collapsible.collapsed::before {
+            transform: rotate(-90deg);
+        }
+        
+        .collapsible-content {
+            max-height: 1000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .collapsible-content.collapsed {
+            max-height: 0;
+        }
+        
+        .metric {
+            display: inline-block;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            color: #888;
+            display: block;
+        }
+        
+        .metric-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .recent-queries {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .recent-queries h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .query-item {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+        
+        .query-item:hover {
+            background: #e9ecef;
+        }
+        
+        .answer-box {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 Cognitive Reasoning Framework</h1>
+            <p>Explainable AI with Transparency Analysis</p>
+        </header>
+        
+        <div class="content">
+            <div class="input-section">
+                <label for="queryInput">Enter Your Question:</label>
+                <textarea id="queryInput" placeholder="Example: What is 25 × 4? OR No reptiles are warm-blooded. Snakes are reptiles. Are snakes warm-blooded?"></textarea>
+            </div>
+            
+            <div class="controls">
+                <select id="explanationLevel">
+                    <option value="child">Child Level</option>
+                    <option value="student" selected>Student Level</option>
+                    <option value="expert">Expert Level</option>
+                </select>
+                <button id="analyzeBtn" onclick="analyzeQuery()">Analyze</button>
+            </div>
+            
+            <div class="spinner" id="spinner"></div>
+            
+            <div class="result-section" id="resultSection">
+                <div class="card">
+                    <h3>📝 Answer</h3>
+                    <div class="answer-box" id="answerBox"></div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="collapsible" onclick="toggleCollapse(this)">📖 Explanation</h3>
+                    <div class="collapsible-content">
+                        <div class="card-content" id="explanationContent"></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="collapsible" onclick="toggleCollapse(this)">🔍 Transparency Analysis</h3>
+                    <div class="collapsible-content">
+                        <div class="metric">
+                            <span class="metric-label">Score</span>
+                            <span class="metric-value" id="transparencyScore">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Assumptions</span>
+                            <span class="metric-value" id="assumptions">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Ambiguity</span>
+                            <span class="metric-value" id="ambiguity">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" id="performanceCard" style="display: none;">
+                    <h3 class="collapsible" onclick="toggleCollapse(this)">⚡ Performance Metrics</h3>
+                    <div class="collapsible-content">
+                        <div class="metric">
+                            <span class="metric-label">Total Time</span>
+                            <span class="metric-value" id="totalTime">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Classification</span>
+                            <span class="metric-value" id="classificationTime">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Reasoning</span>
+                            <span class="metric-value" id="reasoningTime">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="recent-queries">
+                <h3>📚 Recent Queries</h3>
+                <div id="recentQueriesList"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Load recent queries on page load
+        window.onload = function() {
+            loadRecentQueries();
+        };
+        
+        async function analyzeQuery() {
+            const query = document.getElementById('queryInput').value.trim();
+            const level = document.getElementById('explanationLevel').value;
+            
+            if (!query) {
+                alert('Please enter a question');
+                return;
+            }
+            
+            // Show spinner, hide results, disable button
+            document.getElementById('spinner').classList.add('active');
+            document.getElementById('resultSection').classList.remove('active');
+            document.getElementById('analyzeBtn').disabled = true;
+            
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, explanation_level: level })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResults(data);
+                    saveToRecentQueries(query);
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('spinner').classList.remove('active');
+                document.getElementById('analyzeBtn').disabled = false;
+            }
+        }
+        
+        function displayResults(data) {
+            // Answer
+            document.getElementById('answerBox').textContent = data.answer;
+            
+            // Explanation (convert markdown-style to HTML)
+            const explanation = data.explanation
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n\n/g, '<br><br>')
+                .replace(/\n/g, '<br>');
+            document.getElementById('explanationContent').innerHTML = explanation;
+            
+            // Transparency
+            document.getElementById('transparencyScore').textContent = data.transparency.transparency_score;
+            document.getElementById('assumptions').textContent = data.transparency.assumptions;
+            document.getElementById('ambiguity').textContent = data.transparency.ambiguity;
+            
+            // Performance (if available)
+            if (data.performance) {
+                document.getElementById('performanceCard').style.display = 'block';
+                document.getElementById('totalTime').textContent = data.performance.total_ms + ' ms';
+                document.getElementById('classificationTime').textContent = data.performance.classification_ms + ' ms';
+                document.getElementById('reasoningTime').textContent = data.performance.reasoning_ms + ' ms';
+            }
+            
+            // Show results
+            document.getElementById('resultSection').classList.add('active');
+        }
+        
+        function toggleCollapse(element) {
+            element.classList.toggle('collapsed');
+            element.nextElementSibling.classList.toggle('collapsed');
+        }
+        
+        function saveToRecentQueries(query) {
+            let recent = JSON.parse(localStorage.getItem('recentQueries') || '[]');
+            recent.unshift(query);
+            recent = recent.slice(0, 10); // Keep only last 10
+            localStorage.setItem('recentQueries', JSON.stringify(recent));
+            loadRecentQueries();
+        }
+        
+        function loadRecentQueries() {
+            const recent = JSON.parse(localStorage.getItem('recentQueries') || '[]');
+            const container = document.getElementById('recentQueriesList');
+            
+            if (recent.length === 0) {
+                container.innerHTML = '<p style="color: #888; font-size: 14px;">No recent queries</p>';
+                return;
+            }
+            
+            container.innerHTML = recent.map(q => 
+                `<div class="query-item" onclick="loadQuery('${q.replace(/'/g, "\\'")}')">${q}</div>`
+            ).join('');
+        }
+        
+        function loadQuery(query) {
+            document.getElementById('queryInput').value = query;
+        }
+        
+        // Enter key to submit
+        document.getElementById('queryInput').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                analyzeQuery();
+            }
+        });
+    </script>
+</body>
+</html>

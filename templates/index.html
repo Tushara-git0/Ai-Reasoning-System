@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Reasoning System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="container">
+        <header>
+            <h1>AI Reasoning System</h1>
+            <p>Break down problems - Explain reasoning - Justify answers</p>
+        </header>
+        <div class="main-content">
+            <div class="input-section">
+                <h2>Enter Your Problem</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: center;">
+                    <button id="voiceBtn" onclick="startVoiceInput()" class="action-btn" style="background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%);">
+                        🎤 Voice Input
+                    </button>
+                    <button id="voiceAnswerBtn" onclick="toggleVoiceAnswer()" class="action-btn" style="background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%); padding: 8px 15px;">
+                        🔊 Voice Answer: ON
+                    </button>
+                    <span id="voiceStatus" style="color: #64b5f6; padding: 10px; display: none;"></span>
+                </div>
+                <textarea id="problemInput" placeholder="Example: A train travels 120 km per hour from Bapatla to Hyderabad, how much time?"></textarea>
+                <button id="solveBtn" onclick="solveProblem()">Analyze & Solve</button>
+                <div id="loading" class="loading" style="display:none;"><div class="spinner"></div><p>Analyzing...</p></div>
+            </div>
+            <div id="resultSection" class="result-section" style="display:none;">
+                <h2>Analysis Result</h2>
+                <div id="result" class="result"></div>
+            </div>
+            <div class="history-section" style="margin-top: 30px;">
+                <h2 style="cursor: pointer; user-select: none;" onclick="toggleHistory()">
+                    📚 Recent Queries <span id="historyToggle">(Click to expand)</span>
+                </h2>
+                <div style="display: flex; gap: 10px; margin: 15px 0;">
+                    <button onclick="location.reload()" class="action-btn" style="background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%); padding: 8px 15px;">
+                        🔄 Refresh Page
+                    </button>
+                    <button onclick="clearAllHistory()" class="action-btn" style="background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%); padding: 8px 15px;">
+                        🗑️ Delete All
+                    </button>
+                </div>
+                <div id="history" class="history" style="display:none;"></div>
+            </div>
+        </div>
+        <footer><p>Total queries: <span id="stats">0</span></p></footer>
+    </div>
+    <script src="/static/js/app.js"></script>
+    <script>
+        // Generate animated stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 200; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+    </script>
+</body>
+</html>

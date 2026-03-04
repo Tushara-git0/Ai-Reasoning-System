@@ -1,0 +1,14 @@
+# Save this as a reference - the key improvement is in reasoning steps
+# Example of GOOD semantic reasoning (not generic):
+
+# BAD (generic):
+# Step 1: Check current year
+# Step 2: Check current administration  
+# Step 3: Provide accurate information
+
+# GOOD (semantic):
+# Step 1: Recognize query asks about current US President in 2026
+# Step 2: Recall that Donald Trump's second term began January 20, 2025
+# Step 3: Confirm Trump is serving as 47th President during 2026
+
+# This applies to ALL question types - each step must add NEW semantic information

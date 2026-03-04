@@ -1,0 +1,51 @@
+# HOW TO START THE AI REASONING SYSTEM
+
+## Step 1: Open Command Prompt
+- Press `Windows Key + R`
+- Type: `cmd`
+- Press Enter
+
+## Step 2: Navigate to Project Folder
+Type this command and press Enter:
+```
+cd c:\Users\usrao\Desktop\reasoning
+```
+
+## Step 3: Start the Server
+Type this command and press Enter:
+```
+python app.py
+```
+
+You should see:
+```
+==================================================
+AI Reasoning System Started (Fast Mode)
+Open: http://localhost:5000
+==================================================
+```
+
+## Step 4: Open Your Browser
+- Your browser should open automatically
+- If not, manually open: http://localhost:5000
+
+## Step 5: Test the System
+Try these queries:
+- Solve 999 − 999
+- 12²-5²
+- Who discovered America?
+- What is the capital of France?
+- 25 + 30 × 2
+
+## To Stop the Server
+- Go back to Command Prompt
+- Press `Ctrl + C`
+
+## Quick Start (Alternative)
+Double-click `restart.bat` in the reasoning folder
+
+## Troubleshooting
+If you see "This is a reasoning question..." error:
+- The old server is still running
+- Press Ctrl+C in Command Prompt to stop it
+- Run `python app.py` again

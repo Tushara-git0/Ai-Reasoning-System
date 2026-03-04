@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explainable Cognitive Reasoning Framework</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #64b5f6;
+            background: rgba(100, 181, 246, 0.1);
+            color: #64b5f6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .mode-btn:hover {
+            background: rgba(100, 181, 246, 0.2);
+            transform: translateY(-2px);
+        }
+        .mode-btn.active {
+            background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+            color: white;
+            border-color: #1e88e5;
+        }
+        .safety-warning {
+            background: linear-gradient(135deg, #ff5252 0%, #d32f2f 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .confidence-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .confidence-very-high { background: #4caf50; color: white; }
+        .confidence-high { background: #8bc34a; color: white; }
+        .confidence-medium { background: #ffc107; color: black; }
+        .confidence-low { background: #ff9800; color: white; }
+        .confidence-very-low { background: #f44336; color: white; }
+        .visualization-box {
+            background: rgba(100, 181, 246, 0.1);
+            border: 2px solid #64b5f6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+        .toggle-viz {
+            background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        .metadata-box {
+            background: rgba(100, 181, 246, 0.05);
+            border-left: 4px solid #64b5f6;
+            padding: 10px 15px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="container">
+        <header>
+            <h1>🧠 Explainable Cognitive Reasoning Framework</h1>
+            <p>Multi-Mode AI • Safety Validation • Reasoning Visualization • Confidence Scoring</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <h2>Enter Your Problem</h2>
+                
+                <!-- Mode Selector -->
+                <div class="mode-selector">
+                    <button class="mode-btn active" data-mode="quick" onclick="selectMode('quick')">
+                        ⚡ Quick
+                    </button>
+                    <button class="mode-btn" data-mode="step" onclick="selectMode('step')">
+                        📝 Step-by-Step
+                    </button>
+                    <button class="mode-btn" data-mode="tutor" onclick="selectMode('tutor')">
+                        🎓 Tutor Mode
+                    </button>
+                    <button class="mode-btn" data-mode="practice" onclick="selectMode('practice')">
+                        💪 Practice
+                    </button>
+                </div>
+                
+                <!-- Voice Controls -->
+                <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: center;">
+                    <button id="voiceBtn" onclick="startVoiceInput()" class="action-btn" style="background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%);">
+                        🎤 Voice Input
+                    </button>
+                    <button id="voiceAnswerBtn" onclick="toggleVoiceAnswer()" class="action-btn" style="background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%); padding: 8px 15px;">
+                        🔊 Voice Answer: ON
+                    </button>
+                    <span id="voiceStatus" style="color: #64b5f6; padding: 10px; display: none;"></span>
+                </div>
+                
+                <textarea id="problemInput" placeholder="Example: If A > B > C > D, who is the second smallest?"></textarea>
+                <button id="solveBtn" onclick="solveProblem()">🚀 Analyze & Solve</button>
+                <div id="loading" class="loading" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing...</p>
+                </div>
+            </div>
+            
+            <!-- Safety Warning Banner -->
+            <div id="safetyWarning" class="safety-warning"></div>
+            
+            <!-- Result Section -->
+            <div id="resultSection" class="result-section" style="display:none;">
+                <h2>Analysis Result</h2>
+                
+                <!-- Confidence Badge -->
+                <div id="confidenceBadge"></div>
+                
+                <!-- Metadata -->
+                <div id="metadata" class="metadata-box"></div>
+                
+                <!-- Main Result -->
+                <div id="result" class="result"></div>
+                
+                <!-- Visualization Toggle -->
+                <button class="toggle-viz" onclick="toggleVisualization()">
+                    📊 Toggle Reasoning Visualization
+                </button>
+                <div id="visualization" class="visualization-box"></div>
+            </div>
+            
+            <!-- History Section -->
+            <div class="history-section" style="margin-top: 30px;">
+                <h2 style="cursor: pointer; user-select: none;" onclick="toggleHistory()">
+                    📚 Recent Queries <span id="historyToggle">(Click to expand)</span>
+                </h2>
+                <div style="display: flex; gap: 10px; margin: 15px 0;">
+                    <button onclick="location.reload()" class="action-btn" style="background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%); padding: 8px 15px;">
+                        🔄 Refresh Page
+                    </button>
+                    <button onclick="clearAllHistory()" class="action-btn" style="background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%); padding: 8px 15px;">
+                        🗑️ Delete All
+                    </button>
+                </div>
+                <div id="history" class="history" style="display:none;"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Total queries: <span id="stats">0</span> | Active AI Agents: <span id="agents">0</span></p>
+        </footer>
+    </div>
+    
+    <script src="/static/js/app_enhanced.js"></script>
+    <script>
+        // Generate animated stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 200; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+    </script>
+</body>
+</html>
